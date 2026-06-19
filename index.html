@@ -936,14 +936,36 @@ function kickBall() {
 }
 
 /* ── NEWSLETTER ── */
-function handleSubscribe(e) {
+async function handleSubscribe(e) {
   e.preventDefault();
   const email = document.getElementById('emailInput').value;
   const msg   = document.getElementById('nl-msg');
-  // TODO: connect to your email provider (Mailchimp, Wix Forms, etc.)
-  msg.textContent = '✓ ¡Estás suscrito/a! Gracias por unirte.';
-  msg.style.color = '#22a36a';
-  document.getElementById('emailInput').value = '';
+  const btn   = document.querySelector('.nl-btn');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch('https://formspree.io/f/xgobgagq', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    if (r.ok) {
+      msg.textContent = '✓ ¡Estás suscrito/a! Gracias por unirte.';
+      msg.style.color = '#22a36a';
+      document.getElementById('emailInput').value = '';
+      btn.textContent = '¡Listo!';
+    } else {
+      msg.textContent = 'Algo salió mal. Por favor intenta de nuevo.';
+      msg.style.color = '#e53e3e';
+      btn.disabled = false;
+      btn.textContent = 'Suscribirse';
+    }
+  } catch(err) {
+    msg.textContent = 'Algo salió mal. Por favor intenta de nuevo.';
+    msg.style.color = '#e53e3e';
+    btn.disabled = false;
+    btn.textContent = 'Suscribirse';
+  }
 }
 </script>
 
